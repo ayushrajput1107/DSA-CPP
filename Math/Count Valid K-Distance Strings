@@ -1,0 +1,57 @@
+# [Count Valid K-Distance Strings](https://leetcode.com/problems/count-valid-k-distance-strings/)
+
+## Approach: Binary Exponentiation (Fast Power)
+
+We can calculate the answer using modular exponentiation.
+
+The idea is:
+- There are 26 possible choices for the first character.
+- For the remaining `k` positions, there are 26 choices each.
+- For the remaining `n-k` positions, there are 25 choices each.
+
+Therefore, the total number of valid strings is:
+
+\[
+26^k \times 25^{n-k}
+\]
+
+Since the answer can be very large, calculate it modulo \(10^9+7\).
+
+Use **Binary Exponentiation** to calculate powers efficiently in \(O(\log n)\).
+
+## Code
+
+```cpp
+class Solution {
+public:
+
+    const int MOD = 1e9 + 7;
+
+    long long power(long long a, long long b) {
+        long long res = 1;
+
+        while (b > 0) {
+            if (b & 1)
+                res = (res * a) % MOD;
+
+            a = (a * a) % MOD;
+            b >>= 1;
+        }
+
+        return res;
+    }
+
+    int countValidStrings(int n, int k) {
+        return (power(26, k) * power(25, n-k)) % MOD;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** \(O(\log k + \log(n-k)) = O(\log n)\)
+- **Space Complexity:** \(O(1)\)
+
+## Key Concept
+
+Binary Exponentiation reduces the time required to calculate \(a^b\) from \(O(b)\) to \(O(\log b)\) by repeatedly squaring the base and dividing the exponent by 2.
