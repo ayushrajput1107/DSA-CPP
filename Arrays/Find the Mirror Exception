@@ -1,0 +1,74 @@
+# [Find the Mirror Exception](https://leetcode.com/problems/find-the-mirror-exception/)
+
+## Approach: Hashing + String Manipulation
+
+Use an `unordered_map` to store the frequency of every number in the array.
+
+For each number:
+1. Convert the number into a string.
+2. Skip numbers having only one digit.
+3. Reverse the string to obtain its mirror.
+4. Remove leading zeros from the reversed string.
+5. Convert the remaining string back into an integer.
+6. If the reversed number does not exist in the map, update the result with the original number.
+
+Finally, return the result.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int findMirrorException(vector<int>& nums) {
+        unordered_map<int,int> mp;
+
+        for(int n : nums)mp[n]++;
+
+        int result = -1;
+
+        for(int i=0;i<nums.size();i++){
+            string s = to_string(nums[i]);
+
+            if(s.length() <= 1)continue;
+
+            reverse(begin(s),end(s));
+
+            int pivot = 0;
+
+            while(pivot < s.length() && s[pivot] == '0')
+                pivot++;
+
+            string temp;
+
+            while(pivot < s.length()){
+                temp += s[pivot];
+                pivot++;
+            }
+
+            int findd = stoi(temp);
+
+            if(!mp.count(findd))
+                result = nums[i];
+        }
+
+        return result;
+    }
+};
+```
+
+## Complexity Analysis
+
+Let `n` be the size of the array and `d` be the maximum number of digits in an element.
+
+- **Time Complexity:** `O(n × d)` – Each number is converted, reversed, and checked in the hash map.
+- **Space Complexity:** `O(n × d)` – Hash map storage and temporary strings.
+
+## Key Concept
+
+The main observation is that reversing a number may introduce leading zeros, which must be removed before converting it back to an integer.
+
+For example:
+
+`1200 → 0021 → 21`
+
+Hashing allows us to check whether the mirrored number exists efficiently.
