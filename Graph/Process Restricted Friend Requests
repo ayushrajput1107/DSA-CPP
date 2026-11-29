@@ -1,0 +1,101 @@
+# [2076. Process Restricted Friend Requests](https://leetcode.com/problems/process-restricted-friend-requests/)
+
+## Approach: Disjoint Set Union (DSU)
+
+Use **Disjoint Set Union (Union-Find)** to maintain connected friend groups.
+
+For every friend request `[u, v]`:
+
+1. Find the ultimate parents of `u` and `v`.
+2. If both have the same parent, they are already connected, so accept the request.
+3. Otherwise, iterate through all restrictions and find their ultimate parents.
+4. If any restricted pair belongs to the two components being merged, reject the request.
+5. If no restriction is violated, merge both components using `unionBySize()` and accept the request.
+
+## Code
+
+```cpp
+class DisjointSet {
+    vector<int> size, parent;
+public:
+    DisjointSet(int n) {
+        size.resize(n, 1);
+        parent.resize(n, 0);
+        for (int i = 0; i < n; i++)parent[i] = i;
+    }
+
+    int find_parent(int node) {
+        if (node == parent[node])return node;
+        return parent[node] = find_parent(parent[node]);
+    }
+
+    void unionBySize(int u, int v) {
+        u = find_parent(u);
+        v = find_parent(v);
+        if (u == v) return;
+        if (size[u] < size[v]) {
+            size[v] += size[u];
+            parent[u] = v;
+        }
+        else {
+            size[u] += size[v];
+            parent[v] = u;
+        }
+    }
+};
+
+class Solution {
+public:
+    vector<bool> friendRequests(int n, vector<vector<int>>& restrictions,vector<vector<int>>& requests) {
+        DisjointSet ds(n);
+        vector<bool> ans;
+
+        for (auto &req : requests) {
+            int u = ds.find_parent(req[0]);
+            int v = ds.find_parent(req[1]);
+
+            if (u == v) {
+                ans.push_back(true);
+                continue;
+            }
+
+            bool valid = true;
+
+            for (auto &r : restrictions) {
+                int x = ds.find_parent(r[0]);
+                int y = ds.find_parent(r[1]);
+
+                if ((x == u && y == v) || (x == v && y == u)) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (valid) {
+                ds.unionBySize(u, v);
+                ans.push_back(true);
+            }
+            else {
+                ans.push_back(false);
+            }
+        }
+
+        return ans;
+    }
+};
+```
+
+## Complexity Analysis
+
+Let `n` be the number of people, `Q` the number of requests, and `R` the number of restrictions.
+
+- **Time Complexity:** `O(Q × R × α(n))`
+- **Space Complexity:** `O(n + Q)` including the answer array.
+
+Here, `α(n)` is the inverse Ackermann function, which is nearly constant.
+
+## Key Concept
+
+A friend request is accepted only if merging the two connected components does not make any restricted pair directly or indirectly connected.
+
+**DSU helps efficiently track connected components using Path Compression and Union by Size.**
