@@ -1,0 +1,73 @@
+# [662. Maximum Width of Binary Tree](https://leetcode.com/problems/maximum-width-of-binary-tree/)
+
+## Approach: BFS (Level Order Traversal) + Indexing
+
+We use **BFS** to traverse the binary tree level by level and assign an index to every node, just like positions in a complete binary tree.
+
+- Root starts with index `0`.
+- Left child gets index `2 * idx + 1`.
+- Right child gets index `2 * idx + 2`.
+
+For every level:
+1. Get the index of the first node (`left`).
+2. Get the index of the last node (`right`).
+3. Calculate the width using:
+
+\[
+width = right - left + 1
+\]
+
+4. Update the maximum width.
+
+We use `unsigned long long` to support large positional indices.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    typedef unsigned long long ll;
+
+    int widthOfBinaryTree(TreeNode* root) {
+        if(!root) return 0;
+
+        ll max_W = 0;
+        queue<pair<TreeNode*, ll>> q;
+        q.push({root, 0});
+
+        while(!q.empty()) {
+            int n = q.size();
+
+            ll left = q.front().second;
+            ll right = q.back().second;
+
+            max_W = max(max_W, right - left + 1);
+
+            for(int i = 0; i < n; i++) {
+                TreeNode* node = q.front().first;
+                ll idx = q.front().second;
+                q.pop();
+
+                if(node->left)
+                    q.push({node->left, 2 * idx + 1});
+
+                if(node->right)
+                    q.push({node->right, 2 * idx + 2});
+            }
+        }
+
+        return (int)max_W;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** \(O(N)\) — Every node is visited exactly once.
+- **Space Complexity:** \(O(N)\) — The queue can store up to \(O(N)\) nodes in the widest level.
+
+## Key Concept
+
+The important observation is that binary tree width includes the positions of missing nodes between the leftmost and rightmost non-null nodes.
+
+Therefore, simply counting the number of nodes at each level will not work. Positional indexing helps calculate the actual width.
