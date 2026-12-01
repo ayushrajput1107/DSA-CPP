@@ -1,0 +1,93 @@
+# [1201. Ugly Number III](https://leetcode.com/problems/ugly-number-iii/)
+
+## Approach: Binary Search on Answer + Inclusion-Exclusion Principle
+
+The goal is to find the `n-th` positive integer divisible by at least one of `a`, `b`, or `c`.
+
+Instead of generating numbers one by one, we use **Binary Search on Answer**.
+
+### 1. Inclusion-Exclusion Principle
+
+For a given number `mid`, count all numbers divisible by `a`, `b`, or `c`.
+
+First, count individual multiples:
+
+\[
+\lfloor mid/a \rfloor+\lfloor mid/b \rfloor+\lfloor mid/c \rfloor
+\]
+
+Then subtract numbers counted twice using pairwise LCM:
+
+\[
+-\lfloor mid/LCM(a,b)\rfloor
+-\lfloor mid/LCM(b,c)\rfloor
+-\lfloor mid/LCM(a,c)\rfloor
+\]
+
+Finally, add back numbers counted three times:
+
+\[
++\lfloor mid/LCM(a,b,c)\rfloor
+\]
+
+### 2. Binary Search
+
+- If `count(mid) >= n`, we have at least `n` ugly numbers. Store the answer and search left.
+- Otherwise, search right.
+
+This helps us find the smallest number satisfying the condition.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    using ll = long long;
+    ll ab, bc, ac, abc;
+
+    ll count(ll mid, ll a, ll b, ll c) {
+        ll res = mid/a + mid/b + mid/c;
+        res -= mid/ab + mid/bc + mid/ac;
+        res += mid/abc;
+        return res;
+    }
+
+    int nthUglyNumber(int n, int a, int b, int c) {
+        ab = lcm(1LL * a, 1LL * b);
+        bc = lcm(1LL * b, 1LL * c);
+        ac = lcm(1LL * a, 1LL * c);
+        abc = lcm(1LL * ab, 1LL * c);
+
+        ll low = 1, high = 2e9;
+        ll ans = high;
+
+        while(low <= high) {
+            ll mid = low + (high - low)/2;
+
+            if(count(mid, a, b, c) >= n) {
+                ans = mid;
+                high = mid - 1;
+            }
+            else {
+                low = mid + 1;
+            }
+        }
+
+        return (int)ans;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** \(O(\log(2 \times 10^9))\), approximately 31 iterations. Each iteration performs constant-time arithmetic.
+- **Space Complexity:** \(O(1)\).
+
+## Key Concepts
+
+- **Binary Search on Answer:** Finds the minimum value satisfying a monotonic condition.
+- **Inclusion-Exclusion Principle:** Avoids counting common multiples multiple times.
+- **LCM:** Helps identify common multiples of two or more numbers.
+- **Long Long:** Prevents integer overflow during intermediate calculations.
+
+**Important observation:** As `mid` increases, the count of ugly numbers never decreases. This monotonic property makes binary search possible.
