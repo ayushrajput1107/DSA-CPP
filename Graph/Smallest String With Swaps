@@ -1,0 +1,87 @@
+# [1202. Smallest String With Swaps](https://leetcode.com/problems/smallest-string-with-swaps/)
+
+## Approach: Disjoint Set Union (DSU) + Sorting
+
+- Use **Disjoint Set Union (DSU)** with Union by Size and Path Compression to group indices that can be connected through swaps.
+- Create an unordered map where each connected component stores all its indices.
+- Since all indices within a connected component can freely exchange characters, collect their characters into a temporary string.
+- Sort the temporary string in ascending order to get the lexicographically smallest arrangement.
+- Place the sorted characters back at their corresponding indices.
+
+## Code
+
+```cpp
+class DisjointSet {
+    vector<int> size, parent;
+
+public:
+    DisjointSet(int n) {
+        size.resize(n, 1);
+        parent.resize(n, 0);
+        for(int i = 0; i < n; i++) parent[i] = i;
+    }
+
+    int find_parent(int node) {
+        if(node == parent[node]) return node;
+        return parent[node] = find_parent(parent[node]);
+    }
+
+    void unionBySize(int u, int v) {
+        u = find_parent(u);
+        v = find_parent(v);
+
+        if(u == v) return;
+
+        if(size[u] < size[v]) {
+            size[v] += size[u];
+            parent[u] = v;
+        }
+        else {
+            size[u] += size[v];
+            parent[v] = u;
+        }
+    }
+};
+
+class Solution {
+public:
+    string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
+        int n = s.length();
+        string res = s;
+
+        DisjointSet ds(n);
+
+        for(int i = 0; i < pairs.size(); i++)
+            ds.unionBySize(pairs[i][0], pairs[i][1]);
+
+        unordered_map<int, vector<int>> mp;
+
+        for(int i = 0; i < n; i++) {
+            int root = ds.find_parent(i);
+            mp[root].push_back(i);
+        }
+
+        for(const auto& [root, indices] : mp) {
+            string temp;
+
+            for(int i = 0; i < indices.size(); i++)
+                temp += s[indices[i]];
+
+            sort(begin(temp), end(temp));
+
+            for(int i = 0; i < indices.size(); i++)
+                res[indices[i]] = temp[i];
+        }
+
+        return res;
+    }
+};
+```
+
+## Complexity Analysis
+
+Let:
+- `N` = Length of the string.
+- `M` = Number of swap pairs.
+
+- **Time Complexity:** \(
