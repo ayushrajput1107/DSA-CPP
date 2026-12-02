@@ -1,0 +1,43 @@
+# [1367. Linked List in Binary Tree](https://leetcode.com/problems/linked-list-in-binary-tree/)
+
+## Approach: Recursion (DFS)
+
+- Traverse the binary tree using DFS and consider every node as a potential starting point.
+- Whenever a tree node matches the current linked list node, call `solve()` to check whether the remaining linked list exists as a downward path.
+- In `solve()`, compare the current values and recursively check both left and right subtrees.
+- If the entire linked list is matched, return `true`.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    bool solve(ListNode* head, TreeNode* root) {
+        if(!head) return true;
+        if(!root || head->val != root->val) return false;
+
+        return solve(head->next, root->left) ||
+               solve(head->next, root->right);
+    }
+
+    bool isSubPath(ListNode* head, TreeNode* root) {
+        if(!root) return false;
+
+        if(root->val == head->val) {
+            if(solve(head, root)) return true;
+        }
+
+        return isSubPath(head, root->left) ||
+               isSubPath(head, root->right);
+    }
+};
+```
+
+## Complexity Analysis
+
+Let:
+- `N` = Number of nodes in the binary tree.
+- `M` = Length of the linked list.
+
+- **Time Complexity:** \(O(N \times M)\) in the worst case, since we may check the linked list starting from every tree node.
+- **Space Complexity:** \(O(H + M)\) in the worst case, considering recursion stack depth, where `H` is the height of the binary tree. More precisely, the maximum stack depth is \(O(H+M)\).
