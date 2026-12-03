@@ -1,0 +1,56 @@
+# 951. Flip Equivalent Binary Trees
+
+[LeetCode Problem Link](https://leetcode.com/problems/flip-equivalent-binary-trees/)
+
+## Approach: Recursion (DFS)
+
+Two binary trees are flip equivalent if we can make them identical by swapping the left and right children of some nodes.
+
+At every node, we have two possibilities:
+
+1. **Flip:** Compare the left subtree of the first tree with the right subtree of the second tree, and vice versa.
+2. **No Flip:** Compare the corresponding left and right subtrees of both trees.
+
+If either possibility satisfies the condition, the trees are flip equivalent.
+
+### Algorithm
+
+1. If both nodes are `NULL`, return `true`.
+2. If only one node is `NULL` or their values are different, return `false`.
+3. Recursively check both possibilities:
+   - Flipped configuration.
+   - Non-flipped configuration.
+4. Return `true` if either configuration is valid.
+
+### C++ Code
+
+```cpp
+class Solution {
+public:
+    bool solve(TreeNode* root1, TreeNode* root2) {
+        if(!root1 && !root2) return true;
+
+        if(!root1 || !root2 || root1->val != root2->val)
+            return false;
+
+        return (solve(root1->left, root2->right) &&
+                solve(root1->right, root2->left))
+                ||
+               (solve(root1->left, root2->left) &&
+                solve(root1->right, root2->right));
+    }
+
+    bool flipEquiv(TreeNode* root1, TreeNode* root2) {
+        return solve(root1, root2);
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(N1 * N2)` in the worst case due to repeated recursive subtree comparisons.
+- **Space Complexity:** `O(H1 + H2)` for the recursion stack, where H1 and H2 are the heights of the two trees.
+
+### Key Takeaway
+
+At every node, we explore two possibilities: flipping the children or keeping them in their original positions. This is a classic recursive tree problem involving exploring alternative configurations.
