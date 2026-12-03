@@ -1,0 +1,127 @@
+# 1203. Sort Items by Groups Respecting Dependencies
+
+[LeetCode Problem Link](https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/)
+
+## Approach: Topological Sort (Kahn's Algorithm)
+
+The problem requires satisfying two levels of dependencies:
+
+1. **Group-level dependencies:** All items belonging to the same group must be adjacent.
+2. **Item-level dependencies:** Every item must appear after all its prerequisite items.
+
+We use two separate topological sorts to handle these requirements.
+
+### Algorithm
+
+1. Assign a unique group ID to every item whose group is `-1`.
+2. Build two directed graphs:
+   - **Item Graph:** Add an edge `u → v` if item `u` must come before item `v`.
+   - **Group Graph:** If two dependent items belong to different groups, add an edge from the prerequisite item's group to the dependent item's group.
+3. Perform topological sorting on the group graph. If a cycle exists, return an empty array.
+4. Perform topological sorting on the item graph. If a cycle exists, return an empty array.
+5. Store the sorted items in separate buckets according to their groups.
+6. Traverse groups in topological order and append their items to the answer.
+
+### C++ Code
+
+```cpp
+class Solution {
+public:
+    vector<int> topoSort(vector<vector<int>>& adj, vector<int>& indegree, int n) {
+        queue<int> q;
+
+        for(int i = 0; i < n; i++) {
+            if(indegree[i] == 0) q.push(i);
+        }
+
+        vector<int> order;
+
+        while(!q.empty()) {
+            int u = q.front();
+            q.pop();
+
+            order.push_back(u);
+
+            for(int v : adj[u]) {
+                indegree[v]--;
+
+                if(indegree[v] == 0) {
+                    q.push(v);
+                }
+            }
+        }
+
+        if(order.size() != n) return {};
+        return order;
+    }
+
+    vector<int> sortItems(int n, int m, vector<int>& group,
+                          vector<vector<int>>& beforeItems) {
+
+        // Assign unique groups to ungrouped items
+        for(int i = 0; i < n; i++) {
+            if(group[i] == -1) {
+                group[i] = m++;
+            }
+        }
+
+        vector<vector<int>> itemAdj(n);
+        vector<vector<int>> groupAdj(m);
+
+        vector<int> itemIndegree(n, 0);
+        vector<int> groupIndegree(m, 0);
+
+        for(int i = 0; i < n; i++) {
+            for(int prev : beforeItems[i]) {
+
+                itemAdj[prev].push_back(i);
+                itemIndegree[i]++;
+
+                if(group[prev] != group[i]) {
+                    groupAdj[group[prev]].push_back(group[i]);
+                    groupIndegree[group[i]]++;
+                }
+            }
+        }
+
+        // Topological sort of groups
+        vector<int> groupOrder = topoSort(groupAdj, groupIndegree, m);
+
+        if(groupOrder.empty()) return {};
+
+        // Topological sort of items
+        vector<int> itemOrder = topoSort(itemAdj, itemIndegree, n);
+
+        if(itemOrder.empty()) return {};
+
+        // Group items according to their topological order
+        vector<vector<int>> groupedItems(m);
+
+        for(int item : itemOrder) {
+            groupedItems[group[item]].push_back(item);
+        }
+
+        // Construct final answer
+        vector<int> ans;
+
+        for(int g : groupOrder) {
+            for(int item : groupedItems[g]) {
+                ans.push_back(item);
+            }
+        }
+
+        return ans;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(n + m + E)`, where `E` is the total number of dependencies.
+- **Space Complexity:** `O(n + m + E)` for the adjacency lists, indegree arrays, queues, and grouped items.
+
+### Key Takeaway
+
+A single topological sort is insufficient because we need to maintain both item dependencies and group adjacency.
+
+Using two topological sorts allows us to independently determine the valid group order and item order, then combine them to construct the final result.
