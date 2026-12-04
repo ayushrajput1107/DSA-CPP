@@ -1,0 +1,32 @@
+# [First Matching Character From Both Ends](https://leetcode.com/problems/first-matching-character-from-both-ends/)
+
+## Approach: Two Pointers
+
+1. Initialize two pointers: `low` at the beginning and `high` at the end of the string.
+2. Compare the characters at both pointers.
+3. If they match, return the index from the left (`low`).
+4. Otherwise, move both pointers towards the center.
+5. If no matching pair is found, return `-1`.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int firstMatchingIndex(string s) {
+        int low = 0, high = s.length() - 1;
+
+        while (low <= high) {
+            if (s[low++] == s[high--])
+                return low - 1;
+        }
+
+        return -1;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** O(N) — At most N/2 comparisons.
+- **Space Complexity:** O(1) — Only two pointers are used.
