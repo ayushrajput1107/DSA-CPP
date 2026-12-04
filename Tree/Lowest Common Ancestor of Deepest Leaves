@@ -1,0 +1,55 @@
+# [1123. Lowest Common Ancestor of Deepest Leaves](https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/)
+
+## Approach: DFS + Hash Map
+
+1. Perform a DFS traversal to calculate the depth of every node and store it in an `unordered_map`.
+2. Maintain `max_depth` to track the maximum depth in the tree.
+3. Perform another DFS to find the LCA:
+   - If the current node is at maximum depth, return it.
+   - Recursively find the LCA in both left and right subtrees.
+   - If both subtrees return a non-null node, the current node is the LCA.
+   - Otherwise, return the non-null result.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    unordered_map<TreeNode*, int> mp;
+    int max_depth = -1;
+
+    void depth(TreeNode* root, int d) {
+        if (!root) return;
+
+        mp[root] = d;
+        max_depth = max(max_depth, d);
+
+        depth(root->left, d + 1);
+        depth(root->right, d + 1);
+    }
+
+    TreeNode* LCA(TreeNode* root) {
+        if (!root) return nullptr;
+
+        if (mp[root] == max_depth) return root;
+
+        TreeNode* left_node = LCA(root->left);
+        TreeNode* right_node = LCA(root->right);
+
+        if (left_node && right_node) return root;
+
+        return left_node ? left_node : right_node;
+    }
+
+    TreeNode* lcaDeepestLeaves(TreeNode* root) {
+        depth(root, 0);
+        return LCA(root);
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** O(N) — Two DFS traversals, each visiting every node once.
+- **Space Complexity:** O(N) — Hash map stores the depth of every node. Recursion stack takes O(H), where H is the tree height.
+
