@@ -1,0 +1,45 @@
+# [Resulting String After Adjacent Removals](https://leetcode.com/problems/resulting-string-after-adjacent-removals/)
+
+### Approach: Stack
+
+- Traverse the string character by character.
+- Use a stack to keep track of characters that have not been removed.
+- For every character, check whether the stack is non-empty and the current character is consecutive to the stack's top character.
+- Two characters are consecutive if their ASCII difference is either `1` or `25` (to handle circular adjacency between `'a'` and `'z'`).
+- If they are consecutive, remove the stack's top character; otherwise, push the current character.
+- Finally, construct the resulting string by popping all characters from the stack and reverse it to restore the original order.
+
+### Code (C++)
+
+```cpp
+class Solution {
+public:
+    string resultingString(string s) {
+        stack<char> st;
+
+        int i = 0;
+        while (i < s.length()) {
+            if (!st.empty() && (abs(s[i] - st.top()) == 1 || abs(s[i] - st.top()) == 25))
+                st.pop();
+            else
+                st.push(s[i]);
+
+            i++;
+        }
+
+        string ans = "";
+        while (!st.empty()) {
+            ans += st.top();
+            st.pop();
+        }
+
+        reverse(ans.begin(), ans.end());
+        return ans;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** \(O(n)\) — Each character is pushed and popped at most once.
+- **Space Complexity:** \(O(n)\) — The stack can store up to `n` characters.
