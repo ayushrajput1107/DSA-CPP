@@ -1,0 +1,63 @@
+### Approach: Disjoint Set Union (DSU)
+
+- Use DSU to group elements that need to become equal to make the array palindromic.
+- Traverse the array using two pointers, `left` and `right`.
+- For every pair of elements:
+  - Find their respective parent using the `find()` function.
+  - If both elements belong to different components, merge their components.
+  - Increment the answer whenever a merge operation takes place.
+- Use path compression in the `find()` function to optimize DSU operations.
+- Return the total number of operations required.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    unordered_map<int,int> mp;
+
+    int find(int x) {
+        if(mp.find(x) == mp.end())
+            return mp[x] = x;
+
+        if(mp[x] == x)
+            return x;
+
+        return mp[x] = find(mp[x]);
+    }
+
+    bool solve(int x, int y) {
+        int X = find(x);
+        int Y = find(y);
+
+        if(X != Y) {
+            mp[X] = Y;
+            return true;
+        }
+
+        return false;
+    }
+
+    int minOperations(vector<int>& nums) {
+        int left = 0;
+        int right = nums.size() - 1;
+        int ans = 0;
+
+        while(left < right) {
+            if(solve(nums[left], nums[right]))
+                ans++;
+
+            left++;
+            right--;
+        }
+
+        return ans;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** Approximately `O(N * α(N))`, where `α(N)` is the inverse Ackermann function.
+- **Space Complexity:** `O(N)` for the DSU parent map.
+
