@@ -1,0 +1,78 @@
+# [Valid Arrangement of Pairs](https://leetcode.com/problems/valid-arrangement-of-pairs/)
+
+### Approach: Hierholzer's Algorithm (DFS)
+
+- Treat each pair `[u, v]` as a directed edge from `u` to `v`.
+- Maintain an adjacency list to represent the directed graph.
+- Calculate the in-degree and out-degree of every vertex.
+- Find the starting vertex:
+  - If `outDegree - inDegree == 1`, that vertex is the starting point.
+  - Otherwise, choose any vertex with outgoing edges.
+- Apply DFS using Hierholzer's Algorithm:
+  - Remove each visited edge from the adjacency list.
+  - Continue DFS until no outgoing edges remain.
+  - Push the current vertex into the answer after processing all its outgoing edges.
+- Reverse the resulting vertex sequence and convert consecutive vertices into pairs.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    vector<int> nums;
+
+    void DFS(int node, unordered_map<int, vector<int>>& edges) {
+        while(!edges[node].empty()) {
+            int num = edges[node].back();
+            edges[node].pop_back();
+
+            DFS(num, edges);
+        }
+
+        nums.push_back(node);
+    }
+
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        unordered_map<int,int> inDegree, outDegree;
+        unordered_map<int,vector<int>> edges;
+
+        for(auto &node : pairs) {
+            int u = node[0], v = node[1];
+
+            edges[u].push_back(v);
+            outDegree[u]++;
+            inDegree[v]++;
+        }
+
+        int start = pairs[0][0];
+
+        for(auto &it : outDegree) {
+            int u = it.first;
+
+            if(outDegree[u] - inDegree[u] == 1) {
+                start = u;
+                break;
+            }
+        }
+
+        DFS(start, edges);
+
+        reverse(nums.begin(), nums.end());
+
+        vector<vector<int>> res;
+
+        for(int i = 1; i < nums.size(); i++) {
+            res.push_back({nums[i-1], nums[i]});
+        }
+
+        return res;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(V + E)` — Every vertex and edge is processed once.
+- **Space Complexity:** `O(V + E)` — Adjacency list, degree maps, and DFS traversal.
+
+Where `V` is the number of vertices and `E` is the number of directed edges.
