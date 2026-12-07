@@ -1,0 +1,50 @@
+# [Minimum Number of Food Buckets to Feed the Hamsters](https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/)
+
+### Approach: Greedy
+
+- Traverse the string from left to right.
+- If the current position contains `'.'` or `'C'`, skip it.
+- If the current hamster is already served by a bucket on its left, skip it.
+- Otherwise, try placing a bucket on its right first.
+- If the right position is unavailable, try placing a bucket on its left.
+- If neither position is available, return `-1`.
+- Maintain a counter to track the minimum number of buckets required.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    int minimumBuckets(string hamsters) {
+        int n = hamsters.length();
+        int count = 0;
+
+        for(int i = 0; i < n; i++) {
+            if(hamsters[i] == '.' || hamsters[i] == 'C')
+                continue;
+
+            if(i > 0 && hamsters[i-1] == 'C')
+                continue;
+
+            if(i+1 < n && hamsters[i+1] == '.') {
+                hamsters[i+1] = 'C';
+                count++;
+            }
+            else if(i > 0 && hamsters[i-1] == '.') {
+                hamsters[i-1] = 'C';
+                count++;
+            }
+            else {
+                return -1;
+            }
+        }
+
+        return count;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(N)` — We traverse the string once.
+- **Space Complexity:** `O(1)` — We modify the input string directly without using any extra data structure.
