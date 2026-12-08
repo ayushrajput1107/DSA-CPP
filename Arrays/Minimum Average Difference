@@ -1,0 +1,52 @@
+[**2256. Minimum Average Difference**](https://leetcode.com/problems/minimum-average-difference/)
+
+### Approach: Prefix Sum
+
+- Calculate the total sum of the array.
+- Maintain a prefix sum while traversing the array.
+- Calculate the left and right averages using integer division.
+- Find the absolute difference between both averages.
+- Update the minimum difference and store its index.
+
+### Complexity Analysis
+- **Time Complexity:** O(N)
+- **Space Complexity:** O(1)
+
+### Code
+```cpp
+class Solution {
+public:
+    int minimumAverageDifference(vector<int>& nums) {
+        int n = nums.size();
+        long long total = 0;
+
+        for(int x : nums) {
+            total += x;
+        }
+
+        long long prefix = 0;
+        long long mini = LLONG_MAX;
+        int ans = 0;
+
+        for(int i = 0; i < n; i++) {
+            prefix += nums[i];
+
+            long long leftAvg = prefix / (i + 1);
+            long long rightAvg = 0;
+
+            if(i != n - 1) {
+                rightAvg = (total - prefix) / (n - i - 1);
+            }
+
+            long long diff = abs(leftAvg - rightAvg);
+
+            if(diff < mini) {
+                mini = diff;
+                ans = i;
+            }
+        }
+
+        return ans;
+    }
+};
+```
