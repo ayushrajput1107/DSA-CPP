@@ -1,0 +1,52 @@
+# [Match Substring After Replacement](https://leetcode.com/problems/match-substring-after-replacement/)
+
+### Approach: Sliding Window + Hashing
+
+- Create a 2D boolean array to store all allowed character replacements.
+- Traverse all possible windows of size `sub.length()` in string `s`.
+- For each position, check whether the characters are equal or the replacement is allowed.
+- If every character matches within a window, return `true`.
+- If no valid window is found, return `false`.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    bool matchReplacement(string s, string sub, vector<vector<char>>& mappings) {
+        bool mp[128][128] = {};
+
+        for(auto &it : mappings) {
+            mp[it[0]][it[1]] = true;
+        }
+
+        int n = s.length();
+        int m = sub.length();
+
+        for(int i = 0; i <= n - m; i++) {
+            bool flag = true;
+
+            for(int j = 0; j < m; j++) {
+                if(s[i + j] != sub[j] && !mp[sub[j]][s[i + j]]) {
+                    flag = false;
+                    break;
+                }
+            }
+
+            if(flag) return true;
+        }
+
+        return false;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(K + (N - M + 1) * M)`
+- **Space Complexity:** `O(1)` — Fixed-size 2D boolean array of `128 × 128`.
+
+Where:
+- `N` = Length of string `s`
+- `M` = Length of string `sub`
+- `K` = Number of mappings
