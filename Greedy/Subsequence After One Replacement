@@ -1,0 +1,58 @@
+# [Subsequence After One Replacement](https://leetcode.com/problems/subsequence-after-one-replacement/)
+
+### Approach: Greedy (Prefix and Suffix Matching)
+
+- Use a left-to-right traversal to find the earliest possible matching positions for the prefix of `s` in `t`.
+- Use a right-to-left traversal to find the latest possible matching positions for the suffix of `s` in `t`.
+- Store the first available free index after matching each prefix in `leftFirstFreeIdx`.
+- Store the first available free index before matching each suffix in `rightFirstFreeIdx`.
+- Try replacing each character of `s` and check whether there is at least one available position between the matched prefix and suffix.
+- If such a position exists, return `true`; otherwise, return `false`.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    bool canMakeSubsequence(string s, string t) {
+        int n = s.size();
+        int m = t.size();
+
+        vector<int> leftFirstFreeIdx(n, 100001);
+        int j = 0;
+
+        for (int i = 0; i < n; i++) {
+            while (j < m && t[j] != s[i]) j++;
+            if (j == m) break;
+
+            leftFirstFreeIdx[i] = j + 1;
+            j++;
+        }
+
+        vector<int> rightFirstFreeIdx(n, -1);
+        j = m - 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+            while (j >= 0 && t[j] != s[i]) j--;
+            if (j < 0) break;
+
+            rightFirstFreeIdx[i] = j - 1;
+            j--;
+        }
+
+        for (int i = 0; i < n; i++) {
+            int leftFree = (i - 1 >= 0) ? leftFirstFreeIdx[i - 1] : 0;
+            int rightFree = (i + 1 < n) ? rightFirstFreeIdx[i + 1] : m - 1;
+
+            if (leftFree <= rightFree) return true;
+        }
+
+        return false;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** \(O(N + M)\) — Two traversals of the strings and one traversal of the array.
+- **Space Complexity:** \(O(N)\) — Two auxiliary arrays of size `N`.
