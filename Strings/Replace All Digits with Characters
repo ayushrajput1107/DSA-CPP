@@ -1,0 +1,32 @@
+:::writing{variant="document" id="63821"}
+# [Replace All Digits with Characters](https://leetcode.com/problems/replace-all-digits-with-characters/)
+
+## Approach: Simulation
+
+- Traverse the string character by character.
+- If the current character is an alphabet, skip it.
+- Otherwise, it is a digit.
+- Replace the digit with the character obtained by shifting the previous character forward by the digit's value.
+- Return the modified string.
+
+## Code (C++)
+
+```cpp
+class Solution {
+public:
+    string replaceDigits(string s) {
+        for(int i = 0; i < s.length(); i++) {
+            if(isalpha(s[i])) continue;
+
+            s[i] = char(s[i-1] + (s[i] - '0'));
+        }
+
+        return s;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** O(n) — We traverse the string once.
+- **Space Complexity:** O(1) — We modify the string in-place without using extra space.
