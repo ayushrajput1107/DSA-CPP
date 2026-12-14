@@ -1,0 +1,62 @@
+# [Count Fertile Pyramids in a Land](https://leetcode.com/problems/count-fertile-pyramids-in-a-land/)
+
+## Approach: Dynamic Programming (DP)
+
+### Intuition
+We use Dynamic Programming to count both normal pyramids and inverted pyramids.
+
+For an inverted pyramid, we traverse the grid from top to bottom. Each cell represents the maximum height of an inverted pyramid having that cell as its apex.
+
+- If the current cell or the cell directly above it is `0`, no pyramid can be formed.
+- Otherwise, we calculate the maximum possible height using the minimum of the two diagonal cells in the previous row.
+
+**DP Transition:**
+dp[i][j] = min(dp[i-1][j-1],dp[i-1][j+1])+1
+
+We add `dp[i][j] - 1` to the result because a pyramid of height 1 is just a single cell and does not count.
+
+To count normal pyramids as well, we reverse the grid vertically and apply the same logic again.
+
+### C++ Code
+
+```cpp
+class Solution {
+public:
+    int countInvertedPyramids(vector<vector<int>> grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        int result = 0;
+
+        for(int i = 1; i < rows; i++) {
+            for(int j = 1; j < cols - 1; j++) {
+                if(grid[i][j] && grid[i - 1][j]) {
+                    grid[i][j] = min(grid[i - 1][j - 1],
+                                     grid[i - 1][j + 1]) + 1;
+
+                    result += grid[i][j] - 1;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    int countPyramids(vector<vector<int>>& grid) {
+        int result = countInvertedPyramids(grid);
+
+        reverse(begin(grid), end(grid));
+
+        result += countInvertedPyramids(grid);
+
+        return result;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** \(O(m \times n)\) — We traverse the grid twice, once for each pyramid orientation.
+- **Space Complexity:** \(O(m \times n)\) — The function takes a copy of the grid for DP computation.
+
+### Key Concept
+By reversing the grid, we can use the same DP logic to count both normal and inverted pyramids instead of implementing two separate approaches.
