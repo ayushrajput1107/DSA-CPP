@@ -1,0 +1,57 @@
+# [Find All Groups of Farmland](https://leetcode.com/problems/find-all-groups-of-farmland/)
+
+## Approach: Simulation
+
+- Traverse the matrix to find the top-left corner of each farmland group (cell containing `1`).
+- Find the bottom-right corner by moving right in the same row and down in the same column.
+- Store the coordinates `{topRow, leftCol, bottomRow, rightCol}` in the result.
+- Mark all cells of the identified farmland group as `0` to avoid processing the same group again.
+- Return the result.
+
+## Code (C++)
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
+        int m = land.size();
+        int n = land[0].size();
+
+        vector<vector<int>> result;
+
+        for(int i = 0; i < m; i++) {
+            for(int j = 0; j < n; j++) {
+                if(land[i][j] == 0) continue;
+
+                int c1 = j;
+                while(c1 < n && land[i][c1] == 1) {
+                    c1++;
+                }
+
+                int r1 = i;
+                while(r1 < m && land[r1][j] == 1) {
+                    r1++;
+                }
+
+                c1 = c1 - 1;
+                r1 = r1 - 1;
+
+                result.push_back({i, j, r1, c1});
+
+                for(int k = i; k <= r1; k++) {
+                    for(int l = j; l <= c1; l++) {
+                        land[k][l] = 0;
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** O(m × n) — Every cell is visited during traversal and marked as zero at most once.
+- **Space Complexity:** O(1) auxiliary space — Excluding the result vector, we modify the input matrix directly.
