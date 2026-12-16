@@ -1,0 +1,51 @@
+# [Longest Non-Decreasing Subarray After Replacing at Most One Element](https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/)
+
+## Approach: Greedy + Consecutive Non-Decreasing Segments
+
+1. Traverse the array and identify maximal non-decreasing subarrays.
+2. For each segment, consider replacing one element to extend its length by one, taking care not to exceed the array size.
+3. Maintain `prevSubarrayLen` to store the length of the previous non-decreasing segment.
+4. If two consecutive segments can be connected by replacing one element, combine their lengths to update the answer.
+5. Update the previous segment length and continue traversing.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int longestSubarray(vector<int>& nums) {
+        int n = nums.size();
+        int prevSubarrayLen = 0;
+        int i = 0;
+        int result = 1;
+
+        while(i < n) {
+            int j = i;
+
+            while(j + 1 < n && nums[j] <= nums[j + 1])
+                j++;
+
+            int len = j - i + 1;
+            result = max(result, min(len + 1, n));
+
+            if(i >= 2) {
+                bool changeLeft = (nums[i - 2] <= nums[i]);
+                bool changeCurr = (i + 1 < n) && (nums[i - 1] <= nums[i + 1]);
+
+                if(changeLeft || changeCurr)
+                    result = max(result, prevSubarrayLen + len);
+            }
+
+            prevSubarrayLen = len;
+            i = j + 1;
+        }
+
+        return result;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** \(O(n)\) — Each element is visited at most once while identifying non-decreasing segments.
+- **Space Complexity:** \(O(1)\) — Only a constant number of variables are used.
