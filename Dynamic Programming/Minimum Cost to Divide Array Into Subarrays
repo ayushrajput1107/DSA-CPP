@@ -1,0 +1,87 @@
+# [Minimum Cost to Divide Array Into Subarrays](https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/)
+
+## Approach: Dynamic Programming + Prefix Sum
+
+### Intuition
+- Use prefix sums to calculate the sum of `nums` and `cost` over any subarray in O(1) time.
+- Define `dp[l]` as the minimum cost required to divide the array starting from index `l` to the end.
+- Try every possible ending index `r` for the current subarray and calculate its cost.
+- Take the minimum cost among all possible partitions using previously calculated DP states.
+
+### Formula
+
+Let:
+- `prefixNums[i]` = prefix sum of `nums` up to index `i`.
+- `prefixCost[i]` = prefix sum of `cost` up to index `i`.
+
+For a subarray `[l, r]`:
+
+- `subarrayCostSum = prefixCost[r] - prefixCost[l-1]`
+- `remainingCostSum = prefixCost[n-1] - prefixCost[l-1]`
+
+The cost of choosing this subarray is:
+
+\[
+currentCost = prefixNums[r] \times subarrayCostSum
++ k \times remainingCostSum
+\]
+
+The DP transition is:
+
+\[
+dp[l] = \min_{l \leq r < n}
+(currentCost + dp[r+1])
+\]
+
+### C++ Code
+
+```cpp
+class Solution {
+public:
+    typedef long long ll;
+
+    ll minimumCost(vector<int>& nums, vector<int>& cost, int k) {
+        int n = nums.size();
+
+        vector<ll> prefixNums(n), prefixCost(n);
+
+        prefixNums[0] = nums[0];
+        prefixCost[0] = cost[0];
+
+        for (int i = 1; i < n; i++) {
+            prefixNums[i] = prefixNums[i - 1] + nums[i];
+            prefixCost[i] = prefixCost[i - 1] + cost[i];
+        }
+
+        ll dp[1001];
+        dp[n] = 0;
+
+        for (int l = n - 1; l >= 0; l--) {
+            ll costBeforeStart = (l > 0) ? prefixCost[l - 1] : 0;
+
+            ll remainingCostSum = prefixCost[n - 1] - costBeforeStart;
+
+            ll best = LLONG_MAX;
+
+            for (int r = l; r < n; r++) {
+                ll subarrayCostSum = prefixCost[r] - costBeforeStart;
+
+                ll currentCost = prefixNums[r] * subarrayCostSum
+                               + k * remainingCostSum;
+
+                best = min(best, currentCost + dp[r + 1]);
+            }
+
+            dp[l] = best;
+        }
+
+        return dp[0];
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** \(O(n^2)\) — For every starting index, we try all possible ending indices.
+- **Space Complexity:** \(O(n)\) — Prefix sum arrays and the DP array require linear space.
+
