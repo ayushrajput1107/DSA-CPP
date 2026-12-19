@@ -1,0 +1,39 @@
+# [1961. Check If String Is a Prefix of Array](https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/)
+
+### Approach: String Concatenation
+
+- Traverse the `words` array from the beginning.
+- Append each word to a temporary string.
+- If the temporary string becomes equal to `s`, return `true`.
+- If its length exceeds the length of `s`, return `false`.
+- If no match is found after traversing the array, return `false`.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    bool isPrefixString(string s, vector<string>& words) {
+        string temp = "";
+
+        for(auto &word : words) {
+            temp += word;
+
+            if(temp == s) {
+                return true;
+            }
+
+            if(temp.size() > s.size()) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m), where `n` is the length of `s` and `m` is the total number of characters processed.
+- **Space Complexity:** O(n) for the temporary string.
