@@ -1,0 +1,42 @@
+# [2104. Sum of Subarray Ranges](https://leetcode.com/problems/sum-of-subarray-ranges/)
+
+## Approach: Brute Force (Nested Loops)
+
+1. Initialize `sum = 0` to store the total sum of all subarray ranges.
+2. Traverse the array using the outer loop, considering each index as the starting point of a subarray.
+3. Initialize `largest` and `smallest` with the current element.
+4. Use the inner loop to extend the subarray and update the maximum and minimum elements.
+5. For every subarray, add `(largest - smallest)` to the total sum.
+6. Return the final sum.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    long long subArrayRanges(vector<int>& nums) {
+        long long sum = 0;
+        int n = nums.size();
+
+        for(int i = 0; i < n; i++) {
+            int largest = nums[i];
+            int smallest = nums[i];
+
+            for(int j = i + 1; j < n; j++) {
+                largest = max(largest, nums[j]);
+                smallest = min(smallest, nums[j]);
+
+                sum += (largest - smallest);
+            }
+        }
+
+        return sum;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** \(O(n^2)\) – We use two nested loops to generate all subarrays and update their minimum and maximum values in constant time.
+- **Space Complexity:** \(O(1)\) – Only a few extra variables are used.
+
