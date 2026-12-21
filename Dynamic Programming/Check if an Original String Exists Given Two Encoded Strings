@@ -1,0 +1,89 @@
+# [2060. Check if an Original String Exists Given Two Encoded Strings](https://leetcode.com/problems/check-if-an-original-string-exists-given-two-encoded-strings/)
+
+**Difficulty:** Hard
+
+**Topics:** String, Dynamic Programming, DFS, Memoization
+
+## Approach: DFS + Memoization
+
+- Use DFS to explore all possible interpretations of the numeric sequences in both strings.
+- Maintain a variable `diff` to track the difference between unmatched characters in `s1` and `s2`.
+- A positive `diff` means `s1` has extra characters, while a negative `diff` means `s2` has extra characters.
+- For consecutive digits, generate all possible numbers using up to three digits.
+- Match characters directly when `diff == 0`, or consume unmatched characters when `diff != 0`.
+- Use memoization to avoid revisiting previously calculated states.
+
+## Complexity Analysis
+
+- **Time Complexity:** O(n × m × D), where D is the range of possible differences.
+- **Space Complexity:** O(n × m × D) for memoization.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int n, m;
+    unordered_set<string> vis;
+
+    bool solve(int i, int j, int diff, string &s1, string &s2) {
+        if (i == n && j == m) {
+            return diff == 0;
+        }
+
+        string key = to_string(i) + "," + to_string(j) + "," + to_string(diff);
+
+        if (vis.count(key)) return false;
+        vis.insert(key);
+
+        if (i < n && isdigit(s1[i])) {
+            int num = 0;
+
+            for (int k = i; k < n && k < i + 3 && isdigit(s1[k]); k++) {
+                num = num * 10 + (s1[k] - '0');
+
+                if (solve(k + 1, j, diff + num, s1, s2))
+                    return true;
+            }
+        }
+
+        if (j < m && isdigit(s2[j])) {
+            int num = 0;
+
+            for (int k = j; k < m && k < j + 3 && isdigit(s2[k]); k++) {
+                num = num * 10 + (s2[k] - '0');
+
+                if (solve(i, k + 1, diff - num, s1, s2))
+                    return true;
+            }
+        }
+
+        if (diff > 0 && j < m && isalpha(s2[j])) {
+            if (solve(i, j + 1, diff - 1, s1, s2))
+                return true;
+        }
+
+        if (diff < 0 && i < n && isalpha(s1[i])) {
+            if (solve(i + 1, j, diff + 1, s1, s2))
+                return true;
+        }
+
+        if (diff == 0 && i < n && j < m &&
+            isalpha(s1[i]) && isalpha(s2[j]) &&
+            s1[i] == s2[j]) {
+            if (solve(i + 1, j + 1, 0, s1, s2))
+                return true;
+        }
+
+        return false;
+    }
+
+    bool possiblyEquals(string s1, string s2) {
+        n = s1.size();
+        m = s2.size();
+        vis.clear();
+
+        return solve(0, 0, 0, s1, s2);
+    }
+};
+```
