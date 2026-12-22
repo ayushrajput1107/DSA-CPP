@@ -1,0 +1,46 @@
+# [Minimum Deletions for At Most K Distinct Characters](https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/)
+
+### Approach: Greedy + Hashing + Sorting
+
+- Use an `unordered_map` to store the frequency of each character.
+- Convert the map into a vector of pairs.
+- Sort the vector in ascending order based on character frequency.
+- Calculate how many distinct characters need to be removed (`distinct - k`).
+- Remove characters with the smallest frequencies first to minimize the total deletions.
+- Return the total number of deletions.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    int minDeletion(string s, int k) {
+        unordered_map<char,int> mp;
+
+        for(const char& ch : s) mp[ch]++;
+
+        vector<pair<char, int>> v(mp.begin(), mp.end());
+
+        sort(v.begin(), v.end(), [](auto& a, auto& b) {
+            return a.second < b.second;
+        });
+
+        int rem = mp.size() - k;
+        int Total = 0;
+
+        for(const auto& it : v) {
+            if(rem <= 0) break;
+
+            Total += it.second;
+            rem--;
+        }
+
+        return Total;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** \(O(n + m\log m)\), where \(n\) is the length of the string and \(m\) is the number of distinct characters.
+- **Space Complexity:** \(O(m)\) for the frequency map and vector.
