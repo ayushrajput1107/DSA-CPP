@@ -1,0 +1,42 @@
+# [2262. Total Appeal of A String](https://leetcode.com/problems/total-appeal-of-a-string/)
+
+### Approach: Contribution Technique + Hashing
+
+- Traverse the string and calculate the contribution of each character to all possible substrings.
+- Maintain the last seen index of each character using an unordered map.
+- `start = i + 1` if the character appears for the first time.
+- Otherwise, `start = i - mp[s[i]]` to exclude substrings where the character has already appeared.
+- `end = n - i` represents the number of possible ending positions.
+- Add `start * end` to the result.
+
+### Code
+
+```cpp
+class Solution {
+public:
+    long long appealSum(string s) {
+        long long res = 0;
+        int n = s.length();
+        unordered_map<char,int> mp;
+
+        for(int i = 0; i < n; i++) {
+            int start = i + 1;
+
+            if(mp.count(s[i]))
+                start = i - mp[s[i]];
+
+            int end = n - i;
+            res += 1LL * start * end;
+
+            mp[s[i]] = i;
+        }
+
+        return res;
+    }
+};
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n) average, where n is the length of the string.
+- **Space Complexity:** O(1), as the map stores at most 26 lowercase English characters.
