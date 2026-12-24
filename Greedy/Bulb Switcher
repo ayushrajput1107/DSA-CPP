@@ -1,0 +1,20 @@
+319. Bulb Switcher
+
+Approach: Mathematics (Perfect Squares)
+Initially, all bulbs are OFF.
+A bulb is toggled once for every divisor of its position.
+Most numbers have an even number of divisors, so their bulbs end up OFF.
+Perfect squares have an odd number of divisors because their square root is counted only once.
+Therefore, only bulbs at perfect square positions remain ON.
+The number of perfect squares less than or equal to n is sqrt(n).
+
+Code
+class Solution {
+public:
+    int bulbSwitch(int n) {
+        return sqrt(n);
+    }
+};
+
+Time Complexity: (O(1))
+Space Complexity: (O(1))
