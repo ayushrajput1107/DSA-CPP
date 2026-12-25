@@ -1,0 +1,29 @@
+# [Bulb Switcher II](https://leetcode.com/problems/bulb-switcher-ii/)
+
+## Approach
+- If `presses == 0`, no button is pressed, so only 1 configuration is possible.
+- If `n == 1`, there are only 2 possible configurations.
+- If `n == 2` and `presses == 1`, there are 3 possible configurations.
+- If `n == 2` or `presses == 1`, there are at most 4 configurations.
+- If `presses == 2`, there are at most 7 configurations.
+- Otherwise, there are at most 8 configurations.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int flipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2 && presses == 1) return 3;
+        if (n == 2 || presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+};
+```
+
+## Complexity Analysis
+- **Time Complexity:** O(1)
+- **Space Complexity:** O(1)
