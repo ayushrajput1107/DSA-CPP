@@ -1,0 +1,44 @@
+# [Toggle Light Bulbs](https://leetcode.com/problems/toggle-light-bulbs/)
+
+**Approach: Hashing (Frequency / Parity)**
+
+- Use an `unordered_map` to track the state of each bulb.
+- Initially, every bulb is considered OFF.
+- For each bulb:
+  - If it already exists in the map, toggle its state using `1 - mp[n]`.
+  - Otherwise, mark it as ON (`1`).
+- Store all bulbs that are ON in the result vector.
+- Sort the result in ascending order.
+
+**Code:**
+
+```cpp
+class Solution {
+public:
+    vector<int> toggleLightBulbs(vector<int>& bulbs) {
+        unordered_map<int,int> mp;
+
+        for(const int& n : bulbs) {
+            if(mp.count(n)) mp[n] = 1 - mp[n];
+            else mp[n] = 1;
+        }
+
+        vector<int> nums;
+
+        for(const auto& it : mp) {
+            if(it.second == 1) nums.push_back(it.first);
+        }
+
+        sort(begin(nums), end(nums));
+
+        return nums;
+    }
+};
+```
+
+**Complexity Analysis:**
+
+- **Time Complexity:** \(O(n + k\log k)\), where `n` is the size of `bulbs` and `k` is the number of distinct bulbs.
+- **Space Complexity:** \(O(k)\), for the unordered map and result vector.
+
+**Key Concept:** A bulb remains ON if it appears an odd number of times and OFF if it appears an even number of times.
