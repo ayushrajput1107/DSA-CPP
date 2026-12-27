@@ -1,0 +1,26 @@
+# [Traffic Signal Color](https://www.geeksforgeeks.org/problems/traffic-signal-color/1)
+
+## Approach
+- Use conditional statements to check the timer value.
+- Return `"Green"` when timer is `0`.
+- Return `"Orange"` when timer is `30`.
+- Return `"Red"` when timer is between `31` and `90`.
+- Otherwise, return `"Invalid"`.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    string trafficSignal(int timer) {
+        if(timer == 0) return "Green";
+        if(timer == 30) return "Orange";
+        if(timer > 30 && timer <= 90) return "Red";
+        return "Invalid";
+    }
+};
+```
+
+## Complexity Analysis
+- **Time Complexity:** O(1)
+- **Space Complexity:** O(1)
