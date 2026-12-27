@@ -1,0 +1,55 @@
+# [Decode Ways](https://leetcode.com/problems/decode-ways/)
+
+## Approach: Recursion + Memoization (Top-Down DP)
+
+- Use recursion to explore all possible ways to decode the string.
+- If the current digit is `0`, return `0` because it cannot be decoded independently.
+- Decode one digit by moving to `index + 1`.
+- Decode two digits if the formed number is between `10` and `26`, moving to `index + 2`.
+- Store the result in `dp[index]` to avoid recalculating overlapping subproblems.
+- If the index reaches the end of the string, return `1` because a valid decoding has been completed.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int dp[101];
+
+    int solve(string& s, int index) {
+        if (index >= s.length()) return 1;
+
+        if (dp[index] != -1) return dp[index];
+
+        int one = 0, two = 0, ans = 0;
+        int num = s[index] - '0';
+
+        if (num == 0) return 0;
+
+        one = solve(s, index + 1);
+
+        if (index + 1 < s.length()) {
+            num = (num * 10) + (s[index + 1] - '0');
+
+            if (num <= 26)
+                two = solve(s, index + 2);
+        }
+
+        ans = one + two;
+
+        return dp[index] = ans;
+    }
+
+    int numDecodings(string s) {
+        memset(dp, -1, sizeof(dp));
+        return solve(s, 0);
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** O(n) — Each index is calculated only once due to memoization.
+- **Space Complexity:** O(n) — DP array and recursion stack.
+
+**Key Concept:** At every index, we have two choices: decode one digit or decode two digits (if valid).
