@@ -1,0 +1,56 @@
+# [Super Ugly Number](https://leetcode.com/problems/super-ugly-number/)
+
+## Approach: Dynamic Programming + Multiple Pointers
+
+- Use a DP array where `dp[i]` stores the `i-th` super ugly number.
+- Initialize `dp[1] = 1`.
+- Maintain a pointer for each prime number using the `check` array.
+- For every position, calculate the minimum candidate by multiplying each prime with its corresponding DP value.
+- Store the minimum candidate in the DP array.
+- Increment all pointers that generate the minimum value to avoid duplicates.
+- Continue until the `n-th` super ugly number is calculated.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int nthSuperUglyNumber(int n, vector<int>& primes) {
+        int m = primes.size();
+        vector<int> dp(n + 1);
+        vector<int> check(m, 1);
+
+        dp[1] = 1;
+
+        for(int i = 2; i <= n; i++) {
+            long long mini = LLONG_MAX;
+
+            for(int j = 0; j < m; j++) {
+                long long num = dp[check[j]] * (1LL * primes[j]);
+                mini = min(mini, num);
+            }
+
+            dp[i] = mini;
+
+            for(int j = 0; j < m; j++) {
+                long long num = dp[check[j]] * (1LL * primes[j]);
+
+                if(num == mini) check[j]++;
+            }
+        }
+
+        return dp[n];
+    }
+};
+```
+
+## Complexity Analysis
+
+Let:
+- `n` = Required position.
+- `k` = Number of given primes.
+
+- **Time Complexity:** O(n × k) — For every DP position, we iterate through all primes twice.
+- **Space Complexity:** O(n + k) — DP array and pointer array.
+
+**Key Concept:** Incrementing all pointers that generate the minimum value prevents duplicate super ugly numbers.
