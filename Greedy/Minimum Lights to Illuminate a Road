@@ -1,0 +1,67 @@
+# [Minimum Lights to Illuminate a Road](https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/)
+
+## Approach: Difference Array + Greedy
+
+1. Use a difference array to efficiently mark the range illuminated by each existing light.
+2. For every light at index `i`, calculate its coverage range:
+   - `L = max(0, i - lights[i])`
+   - `R = min(n-1, i + lights[i])`
+3. Apply range updates using the difference array.
+4. Calculate the prefix sum to determine whether the current position is illuminated.
+5. If `cumSum == 0`, the current position is not illuminated:
+   - Install a new light.
+   - Increment the result.
+   - Mark its coverage up to `i + 2` using the difference array.
+6. Return the minimum number of additional lights required.
+
+## Code
+
+```cpp
+class Solution {
+public:
+    int minLights(vector<int>& lights) {
+        int n = lights.size();
+
+        vector<int> diff(n, 0);
+
+        for(int i = 0; i < n; i++) {
+            if(lights[i] > 0) {
+                int L = max(0, i - lights[i]);
+                int R = min(n-1, i + lights[i]);
+
+                diff[L] += 1;
+                if(R+1 < n)
+                    diff[R+1] -= 1;
+            }
+        }
+
+        int cumSum = 0;
+        int result = 0;
+
+        for(int i = 0; i < n; i++) {
+            cumSum += diff[i];
+
+            if(cumSum == 0) {
+                result++;
+
+                cumSum += 1;
+
+                int R = min(n-1, i+2);
+
+                if(R+1 < n) {
+                    diff[R+1] -= 1;
+                }
+            }
+        }
+
+        return result;
+    }
+};
+```
+
+## Complexity Analysis
+
+- **Time Complexity:** \(O(N)\) — Two linear traversals of the array.
+- **Space Complexity:** \(O(N)\) — Difference array of size N.
+
+**Key Concept:** Difference Array + Prefix Sum + Greedy.
