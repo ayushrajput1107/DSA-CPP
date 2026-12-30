@@ -1,0 +1,34 @@
+
+Kth Distinct String in an Array
+Approach: Hashing (Unordered Map)
+Use an unordered_map to store the frequency of each string in the array.
+
+Traverse the array again to maintain the original order.
+
+If a string appears exactly once, increment the distinct string counter.
+
+When the counter reaches k, store that string as the answer.
+
+Return the answer. If no such string exists, return an empty string.
+
+Code
+class Solution {
+public:
+    string kthDistinct(vector<string>& arr, int k) {
+        unordered_map<string,int>mp;
+        for(const string&s : arr)mp[s]++;
+
+        int index = 0;
+        string ans = "";
+        for(const string&s : arr){
+            if(mp[s] == 1){
+                index++;
+                if(index == k){
+                    ans = s;
+                }
+            }
+        }
+        return ans; 
+    }
+};
+O(n⋅L) — For storing string frequencies in the unordered map.
