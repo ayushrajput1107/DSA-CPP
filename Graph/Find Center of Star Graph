@@ -1,0 +1,33 @@
+
+1791. Find Center of Star Graph
+Approach: Degree Counting (Hash Map)
+Create an unordered map to store the degree (number of connections) of each node.
+
+Traverse all edges and increment the degree of both connected nodes.
+
+Find the node whose degree is equal to n - 1, where n is the total number of nodes.
+
+Return that node as the center of the star graph.
+
+Code
+class Solution {
+public:
+    int findCenter(vector<vector<int>>& edges) {
+        unordered_map<int,int> mp;
+        int maxi = 1;
+
+        for(const auto& it : edges){
+            int u = it[0], v = it[1];
+            mp[u]++;
+            mp[v]++;
+            maxi = max(maxi, max(u, v));
+        }
+
+        for(const auto& it : mp)
+            if(it.second == maxi - 1)return it.first;
+
+        return -1;
+    }
+};
+
+]
