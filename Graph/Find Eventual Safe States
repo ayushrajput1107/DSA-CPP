@@ -1,0 +1,55 @@
+
+802. Find Eventual Safe States
+Approach: Topological Sort (BFS / Kahn's Algorithm)
+Calculate the outdegree of every node and store it in an array.
+
+Reverse the graph by creating edges from destination nodes to their original source nodes.
+
+Push all terminal nodes (nodes with outdegree 0) into the queue because they are always safe.
+
+Process the queue using BFS:
+
+Add the current node to the answer.
+
+Decrease the outdegree of its neighbouring nodes.
+
+If a neighbour's outdegree becomes 0, push it into the queue.
+
+Sort the answer to get the safe nodes in ascending order.
+
+Code
+class Solution {
+public:
+    vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
+        int n = graph.size();
+        vector<int> ans;
+        vector<int> outdegree(n);
+        queue<int> q;
+        vector<vector<int>> adj(n);
+
+        for(int i = 0; i < n; i++){
+            outdegree[i] = graph[i].size();
+            if(outdegree[i] == 0)q.push(i);
+        }
+
+        for(int i = 0; i < n; i++){
+            for(const int& node : graph[i]){
+                adj[node].push_back(i);
+            }
+        }
+
+        while(!q.empty()){
+            int node = q.front();
+            q.pop();
+            ans.push_back(node);
+
+            for(const int& neigh : adj[node]){
+                outdegree[neigh]--;
+                if(outdegree[neigh] == 0)q.push(neigh);
+            }
+        }
+
+        sort(begin(ans), end(ans));
+        return ans;
+    }
+};
