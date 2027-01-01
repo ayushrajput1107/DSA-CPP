@@ -1,0 +1,112 @@
+# [Longest Balanced Substring II](https://leetcode.com/problems/longest-balanced-substring-ii/)
+
+### Approach: Prefix Sum + Hash Map
+
+- **Case 1: One distinct character**
+  - Find the longest consecutive sequence of the same character.
+
+- **Case 2: Two distinct characters**
+  - Consider each pair: `(a,b)`, `(b,c)`, `(a,c)`.
+  - Maintain the frequency difference between the two characters.
+  - If the same difference appears again, the substring between those indices has equal frequencies.
+
+- **Case 3: Three distinct characters**
+  - Maintain two prefix differences: `count(a) - count(b)` and `count(a) - count(c)`.
+  - Store the first occurrence of each pair of differences.
+  - If the same pair appears again, all three characters have equal frequencies.
+
+### Code
+
+```cpp
+class Solution {
+public:
+
+    int find_longest(string& s, char ch1, char ch2) {
+        int count1 = 0, count2 = 0, maxLen = 0;
+        int n = s.length();
+
+        unordered_map<int, int> mp;
+
+        for(int i = 0; i < n; i++) {
+            if(s[i] != ch1 && s[i] != ch2) {
+                unordered_map<int, int>().swap(mp);
+                count1 = 0;
+                count2 = 0;
+                continue;
+            }
+
+            if(s[i] == ch1) count1++;
+            if(s[i] == ch2) count2++;
+
+            if(count1 == count2)
+                maxLen = max(maxLen, count1 + count2);
+            else {
+                int diff = count1 - count2;
+
+                if(mp.count(diff))
+                    maxLen = max(maxLen, i - mp[diff]);
+                else
+                    mp[diff] = i;
+            }
+        }
+
+        return maxLen;
+    }
+
+    int longestBalanced(string s) {
+        int maxLen = 0, n = s.length();
+
+        // Case 1: One distinct character
+        int count = 1;
+
+        for(int i = 1; i < n; i++) {
+            if(s[i] == s[i - 1]) count++;
+            else {
+                maxLen = max(maxLen, count);
+                count = 1;
+            }
+        }
+
+        maxLen = max(maxLen, count);
+
+        // Case 2: Two distinct characters
+        maxLen = max(maxLen, find_longest(s, 'a', 'b'));
+        maxLen = max(maxLen, find_longest(s, 'b', 'c'));
+        maxLen = max(maxLen, find_longest(s, 'a', 'c'));
+
+        // Case 3: Three distinct characters
+        int count1 = 0, count2 = 0, count3 = 0;
+
+        map<pair<int, int>, int> mp;
+
+        for(int i = 0; i < n; i++) {
+            if(s[i] == 'a') count1++;
+            if(s[i] == 'b') count2++;
+            if(s[i] == 'c') count3++;
+
+            if(count1 == count2 && count1 == count3)
+                maxLen = max(maxLen, 3 * count1);
+            else {
+                int diff1 = count1 - count2;
+                int diff2 = count1 - count3;
+
+                if(mp.count({diff1, diff2}))
+                    maxLen = max(maxLen, i - mp[{diff1, diff2}]);
+                else
+                    mp[{diff1, diff2}] = i;
+            }
+        }
+
+        return maxLen;
+    }
+};
+```
+
+Complexity Analysis
+| Case | Time Complexity |
+| One distinct character | O(n) |
+| Two distinct characters | O(n) average |
+| Three distinct characters | O(n log n) |
+**Overall Time Complexity:** O(n log n)
+
+**Space Complexity:** O(n)
