@@ -1,0 +1,64 @@
+# [Longest Substring with At Least K Repeating Characters](https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/)
+
+### Approach: Sliding Window + Hash Map
+
+- Iterate over the possible number of distinct characters (1 to 26).
+- Maintain a sliding window containing at most `i` distinct characters.
+- Use a hash map to track the frequency of each character.
+- Check whether the window contains exactly `i` distinct characters and every character appears at least `k` times.
+- Update the maximum valid substring length.
+
+### Code
+
+```cpp
+class Solution {
+public:
+
+    bool isValid(unordered_map<char,int>& mp, int k) {
+        for(const auto& it : mp)
+            if(it.second < k) return false;
+
+        return true;
+    }
+
+    int find_longest(string& s, int i, int k) {
+        int maxLen = 0;
+        int left = 0, right = 0, n = s.length();
+
+        unordered_map<char,int> mp;
+
+        while(right < n) {
+            mp[s[right]]++;
+
+            while(mp.size() > i) {
+                mp[s[left]]--;
+
+                if(mp[s[left]] == 0)
+                    mp.erase(s[left]);
+
+                left++;
+            }
+
+            if(mp.size() == i && isValid(mp, k))
+                maxLen = max(maxLen, right - left + 1);
+
+            right++;
+        }
+
+        return maxLen;
+    }
+
+    int longestSubstring(string s, int k) {
+        int n = s.length();
+        int maxLen = 0;
+
+        for(int i = 1; i <= 26; i++) {
+            maxLen = max(maxLen, find_longest(s, i, k));
+        }
+
+        return maxLen;
+    }
+};
+### Complexity Analysis
+- **Time Complexity:** O(26 × n × 26) = O(n), since the alphabet size is fixed.
+- **Space Complexity:** O(26) = O(1).
