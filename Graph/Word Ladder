@@ -1,0 +1,50 @@
+Word Ladder
+Approach: Breadth-First Search (BFS)
+- Use a queue to perform BFS, starting with beginWord at level 1.
+- Store all words from wordList in an unordered_set for efficient lookup.
+- For every word, change each character one by one to every letter from 'a' to 'z'.
+- If the newly generated word exists in the set:
+  - Push it into the queue with index + 1.
+  - Remove it from the set to avoid revisiting it.
+- BFS explores words level by level, ensuring the shortest transformation sequence is found.
+- Return 0 if endWord cannot be reached.
+Code:
+
+class Solution {
+public:
+    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
+        unordered_set<string>st;
+        for(const string&s : wordList)st.insert(s);
+
+        int minPath = INT_MAX;
+        int n = beginWord.length();
+
+        queue<pair<string,int>>q;
+        q.push({beginWord,1});
+
+        while(!q.empty()){
+            auto [pivot,index] = q.front();
+            q.pop();
+
+            if(pivot == endWord) minPath = min(minPath,index);
+
+            for(int i=0;i<n;i++){
+                for(char ch='a';ch<='z';ch++){
+                    if(pivot[i] == ch)continue;
+
+                    string temp = pivot;
+                    temp[i] = ch;
+
+                    if(st.count(temp)){
+                        q.push({temp,index + 1});
+                        st.erase(temp);
+                    }
+                }
+            }
+        }
+
+        return minPath == INT_MAX ? 0 : minPath;
+    }
+};
+Time Complexity: (N*L*26*L)
+space : (N*L)
